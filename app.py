@@ -47,52 +47,111 @@ def game():
     active = False
 
 
+
+    #Case pour choisir d'optimiser ou non 
+    rect_opti = pygame.Rect(670, 10, 20, 20)
+    optimisation_active = False
+    text_opti = 'Optimisation PPP : '
+
+
     #Text choisir sommet initial
     init_sommet_text = 'Choisir sommet initial (1-'+ str(len(points)) +') :'
-
     init_sommet_rect = pygame.Rect(10, 10, 140, 32)
+
 
     #Game loop
     while running:
 
         #Event loop
         for event in pygame.event.get():
+            #Gestion de la fermeture de la fenêtre
             if event.type == pygame.QUIT:
                 running = False
 
+            #Gestion des événements souris et clavier
+            #Souris : 
             if event.type == pygame.MOUSEBUTTONDOWN:
+
+                #Clic sur la case Optimisation PPP
+                if rect_opti.collidepoint(event.pos):
+                    optimisation_active = not optimisation_active
+                    if optimisation_active:
+                        opt_cycle = algo.OptPPP(cycle.copy())
+
+                #Clic sur la Text Area choix du sommet initial
                 if input_rect.collidepoint(event.pos):
                     active = not active
                 else:
                     active = False
 
+            #Clavier :
             if event.type == pygame.KEYDOWN and active:
+                
+                #Appuyer sur Entrée pour valider le sommet initial
                 if event.key == pygame.K_RETURN:
+                    #Si le sommet et correct, on relance l'algorithme PPP avec le nouveau sommet initial et on remet le texte à vide
                     if user_text != '':
                         if(int(user_text) >1 and int(user_text) < len(points)):
-                            
                             sommet_init = int(user_text)
-                            cycle = algo.PPP(points,sommet_init)
+                            print("Sommet initial choisi : ", sommet_init)
+                            copy_cycle = algo.PPP(points,sommet_init)
+                            algo.print_cycle(cycle)
                         user_text = ''
+                #Gestion de la touche backspace pour effacer le dernier caractères
                 if event.key == pygame.K_BACKSPACE:
                     user_text = user_text[0:-1]
                 else:
+                    #Ajouter le caractère tapé dans la Text Area si c'est un chiffre
                     if event.unicode.isdigit():
                         user_text += event.unicode
                 
                 
-
         screen.fill((255, 255, 255))
-        
 
+        
         #Initialisation des variable 
         
-        cpt = 1
-        cptColor = 0
+        
+
+        cycle = opt_cycle if optimisation_active else copy_cycle
+
 
         #Affichage des points au coordonnées générées et du cycle
-        for px, py in points:
-            
+        draw_points(screen, points, scale , offset, color, cycle, font)
+    
+        #Texte choisir sommet initial
+        init_sommet_surface = base_font.render(init_sommet_text, True, (0,0,0))
+        screen.blit(init_sommet_surface, (init_sommet_rect.x, init_sommet_rect.y))
+       
+
+       #Text Area
+        if active:
+            color_rect = color_active
+        else:
+            color_rect = color_passive
+        pygame.draw.rect(screen, color_rect, input_rect, 2 )
+
+        text_surface = base_font.render(user_text, True, (0, 0, 0))
+        screen.blit(text_surface, (input_rect.x + 5, input_rect.y + 5))
+
+        input_rect.w = max(100, text_surface.get_width() + 10)
+
+        #Affichage case optimisation PPP
+        text_opti_surface = base_font.render(text_opti, True, (0,0,0))
+        screen.blit(text_opti_surface, (rect_opti.x - 160, rect_opti.y + 5))
+        pygame.draw.rect(screen, (0,0,0), rect_opti, 2)
+    
+        #Affichage à l'écran
+        pygame.display.flip() 
+    pygame.quit()
+
+
+
+#Fonction pour dessiner les points 
+def draw_points(screen, points, scale, offset, color, cycle, font):
+    cpt = 1
+    cptColor = 0
+    for px, py in points:
             if (px,py) == cycle[0]:
                 pygame.draw.circle(screen, (0, 255, 0), (int(px * scale + offset), int(py * scale + offset)), 15)
             #Affichage des points
