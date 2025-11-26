@@ -1,5 +1,4 @@
 #Import 
-
 import pygame
 import Algo as algo
 import numpy as np
@@ -25,6 +24,8 @@ def game():
     if(menu_algo == "PPP"):
         sommet_init = 1
         cycle = algo.PPP(points,sommet_init)
+        copy_cycle = cycle.copy()
+        opt_cycle = algo.OptPPP(cycle)
 
     algo.print_cycle(cycle)
     cpt = 1
@@ -106,14 +107,10 @@ def game():
 
             cpt +=1
 
-        
+            xC = int(px * scale + offset)
+            yC = int(py * scale + offset)
 
-        #Affichage du cycle avec des couleurs différentes pour chaque segment et flèches orientées pour indiquer le sens du cycle
-        for pxC,pyC in cycle:
-            xC = int(pxC * scale + offset)
-            yC = int(pyC * scale + offset)
-
-            pxN, pyN = cycle[(cycle.index((pxC,pyC)) + 1) % len(cycle)]
+            pxN, pyN = cycle[(cycle.index((px,py)) + 1) % len(cycle)]
             xN = int(pxN * scale + offset)
             yN = int(pyN * scale + offset)
 
@@ -150,30 +147,6 @@ def game():
             ]
 
             pygame.draw.polygon(screen, (0,0,0), arrow)
-
-
-        #Texte choisir sommet initial
-        init_sommet_surface = base_font.render(init_sommet_text, True, (0,0,0))
-        screen.blit(init_sommet_surface, (init_sommet_rect.x, init_sommet_rect.y))
-       
-
-       #Text Area
-        if active:
-            color_rect = color_active
-        else:
-            color_rect = color_passive
-        pygame.draw.rect(screen, color_rect, input_rect, 2 )
-
-        text_surface = base_font.render(user_text, True, (0, 0, 0))
-        screen.blit(text_surface, (input_rect.x + 5, input_rect.y + 5))
-
-        input_rect.w = max(100, text_surface.get_width() + 10)
-
-        pygame.display.flip() 
-    pygame.quit()
-
-
-
 #Affichage du menu 
 def menu():
     pygame.init()

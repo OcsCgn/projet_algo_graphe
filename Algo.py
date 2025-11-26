@@ -92,6 +92,27 @@ def print_cycle(cycle):
 		print("\n")
 
 
-def OptPPP():
-	return True
+def OptPPP(cycle):
+    improved = True
+    size = len(cycle)
 
+    while improved:
+        improved = False
+        for i in range(size - 3):
+            for j in range(i + 2, size - 1):
+                
+                d_before = (
+                    euclide(cycle[i], cycle[i + 1]) +
+                    euclide(cycle[j], cycle[j + 1])
+                )
+                
+                d_after = (
+                    euclide(cycle[i], cycle[j]) +
+                    euclide(cycle[i + 1], cycle[j + 1])
+                )
+
+                if d_after < d_before:
+                    cycle[i+1:j+1] = reversed(cycle[i+1:j+1])
+                    improved = True
+
+    return cycle
